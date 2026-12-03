@@ -400,8 +400,8 @@ function renderSummary(){
   const historyLabels = {HPT:'高血压',DM:'糖尿病',Heart:'心脏病',CHOL:'高胆固醇'};
   const historyText = [...state.history].map(h=> h==='DM' ? ('糖尿病（HGT: '+(hgtValue()||'未填')+' mmol）') : historyLabels[h]).concat(historyOther?[historyOther]:[]).join('、') || '无';
   const surgeryParts = [];
-  if(state.surgery.has('appendix')) surgeryParts.push('割盲肠');
-  if(state.surgery.has('gallbladder')) surgeryParts.push('割胆囊');
+  if(state.surgery.has('appendix')) surgeryParts.push('阑尾切除');
+  if(state.surgery.has('gallbladder')) surgeryParts.push('胆囊切除');
   if(state.surgery.has('other')) surgeryParts.push(surgeryDetail || '其他（未填详情）');
   const surgeryZh = state.surgery.has('nil') ? '无' : surgeryParts.join('、');
   const dentureLabels = {none:'无',yes:'有'};
@@ -429,7 +429,7 @@ function hgtValue(){
   return document.getElementById('hgt').value.replace(/mmol\/?l?/ig,'').trim();
 }
 function historyText(){
-  const labels = {HPT:'HPT',DM:'DM',Heart:'HEART DISEASE',CHOL:'HIGH CHOLESTEROL'};
+  const labels = {HPT:'HPT',DM:'DM',Heart:'CAD',CHOL:'hyperlipidemia'};
   const historyOther = document.getElementById('historyOther').value;
   const arr = [...state.history].map(h=> h==='DM' ? ('DM (HGT: '+(hgtValue()||'[PENDING]')+' MMOL)') : labels[h]);
   if(historyOther) arr.push(historyOther.toUpperCase());
