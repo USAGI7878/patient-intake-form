@@ -234,7 +234,8 @@
     <div id="doctorBlock">
       <p class="subLabel">主治 / 复诊医生</p>
       <div class="row">
-        <button type="button" class="chip" data-group="doctor" data-val="OOI/DIANA">OOI/DIANA</button>
+        <button type="button" class="chip" data-group="doctor" data-val="OOI">OOI</button>
+        <button type="button" class="chip" data-group="doctor" data-val="DIANA">DIANA</button>
         <button type="button" class="chip" data-group="doctor" data-val="LIM">LIM</button>
         <button type="button" class="chip" data-group="doctor" data-val="LOI">LOI</button>
         <button type="button" class="chip" data-group="doctor" data-val="__other">其他</button>
@@ -425,8 +426,9 @@ function renderReports(){
 
   if(t==='phaco'){
     pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+side+' PHACO .','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS IN NORMAL RANGE .'+consentOrientLine(side+' PHACO', true), mealLine(),'HISTORY TAKEN :','','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'EYE TOILET DONE AND EYE DROP 2.5% MIDFRIN AND 1% MYDRIACYL INSTILLED TO '+side+' EYE .AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    postOp = ['RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,PATIENT '+side+' PHACO DONE UNDER LA .'+side+' EYE SHIELD IN PLACE  ,SLIGHTLY REDNESS SEEN BUT NO ACTIVE BLEEDING .VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT REST IN BED AND CLOSE MONITORED ,EYE DROP VIGAMOX AND PREDFORTE STAT GIVEN ,HEALTH TALK GIVEN WITH TIMETABLE FOR EYE DROP.AWAITING TO REVIEW IN CLINIC .'].join('\n');
-    postReview = ['SEEN BY DR '+doctor+' IN CLINIC .ALLOW TO DISCHARGE WITH EYE DROP VIGAMOX AND PRED-FORTE.TCA '+tca+' .PATIENT AND PATIENT FAMILY MEMBER SHOW CONFIDENT WITH EYE CARE .','DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .'].join('\n');
+    const phacoDrop = (state.doctor==='DIANA') ? '' : 'EYE DROP VIGAMOX AND PREDFORTE STAT GIVEN ,';
+    postOp = ['RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,PATIENT '+side+' PHACO DONE UNDER LA .'+side+' EYE SHIELD IN PLACE  ,SLIGHTLY REDNESS SEEN BUT NO ACTIVE BLEEDING .VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT REST IN BED AND CLOSE MONITORED ,'+phacoDrop+'HEALTH TALK GIVEN WITH TIMETABLE FOR EYE DROP.AWAITING TO REVIEW IN CLINIC .'].join('\n');
+    postReview = ['POST REVIEW ','','SEEN BY DR '+doctor+' IN CLINIC .ALLOW TO DISCHARGE WITH EYE DROP VIGAMOX AND PRED-FORTE.TCA '+tca+' .PATIENT AND PATIENT FAMILY MEMBER SHOW CONFIDENT WITH EYE CARE .','DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .'].join('\n');
   } else if(t==='injection'){
     pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+side+' EYE INJECCTION  .','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS IN NORMAL RANGE .'+consentOrientLine(side+' EYE INJECCTION', true), mealLine(),'HISTORY TAKEN :','','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
     postOp = ['POST OP','','RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,PATIENT '+side+' EYE INJECCTION DONE UNDER LA .'+side+' EYE PAD IN PLACE .VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT REST IN BED AND CLOSE MONITORED.AWAITING TO REVIEW IN CLINIC .'].join('\n');
@@ -455,7 +457,7 @@ function renderReports(){
       postOpLines.push('','IF CT ','CALLED UP FROM RADIOLOGY DEPARTMENT TO SEND PATIENT FOR CT AT '+ctTime+' HRS .PATIENT RESTING ON BED CONTINUE NBM FOR CT SCAN .');
     }
     postOp = postOpLines.join('\n');
-    postReview = ['POST REVIEW','REVIEWED BY DR '+doctor+' ,'].join('\n');
+    postReview = ['POST REVIEW','REVIEWED BY DR '+doctor+' ,DISCHARGE CHECKLIST DONE,ALLOW PATIENT TO DISCHARGE AFTER CLOSE BILL .'].join('\n');
   } else if(t==='bcf'){
     const proc = side+' BCF CREATION';
     pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+proc+'.','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine(proc, false), mealLine(),'','HISTORY TAKEN :','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
