@@ -61,7 +61,7 @@
     font-weight:600;
   }
   button.wide{flex:1 1 100%; text-align:left;}
-  input[type=text], input[type=time], select, textarea{
+  input[type=text], input[type=time], input[type=date], select, textarea{
     width:100%;
     min-height:44px;
     border:1px solid var(--border);
@@ -111,10 +111,26 @@
 
 <section>
   <p class="label">最后进食与药物</p>
+  <p class="subLabel" style="margin-top:0;">最后进食的日期与时间</p>
   <div class="row">
-    <input type="time" id="mealTime" style="flex:1;margin-top:0;">
-    <input type="text" id="mealFood" placeholder="食物内容" style="flex:1.4;margin-top:0;">
+    <button type="button" class="chip" id="mealToday" style="flex:1 1 40%;">今天</button>
+    <button type="button" class="chip" id="mealYesterday" style="flex:1 1 40%;">昨天</button>
   </div>
+  <div class="row">
+    <input type="date" id="mealDate" style="flex:1;margin-top:0;">
+    <input type="time" id="mealTime" style="flex:1;margin-top:0;">
+  </div>
+  <p class="subLabel">最后进食的食物</p>
+  <div class="row">
+    <button type="button" class="chip" data-group="food" data-val="rice">rice 米饭</button>
+    <button type="button" class="chip" data-group="food" data-val="noodle">noodle 面</button>
+    <button type="button" class="chip" data-group="food" data-val="milk">milk 奶</button>
+    <button type="button" class="chip" data-group="food" data-val="kuih">kuih 糕点</button>
+    <button type="button" class="chip" data-group="food" data-val="eggs">eggs 蛋</button>
+    <button type="button" class="chip" data-group="food" data-val="coffee">coffee 咖啡</button>
+    <button type="button" class="chip" data-group="food" data-val="oat">oat 燕麦</button>
+  </div>
+  <input type="text" id="mealFood" placeholder="其他食物（没有的选项自己输入）" style="margin-top:0;margin-bottom:12px;">
   <div class="row">
     <button type="button" class="chip" data-group="ownMed" data-val="yes">自备药物：有</button>
     <button type="button" class="chip" data-group="ownMed" data-val="no">自备药物：无</button>
@@ -125,20 +141,24 @@
 <section>
   <p class="label">病史</p>
   <div class="row">
-    <button type="button" class="chip" data-group="history" data-val="HPT">高血压 HPT</button>
-    <button type="button" class="chip" data-group="history" data-val="DM">糖尿病 DM</button>
-    <button type="button" class="chip" data-group="history" data-val="Heart">心脏病</button>
+    <button type="button" class="chip" data-group="history" data-val="HPT" style="flex:1 1 45%;">高血压 HPT</button>
+    <button type="button" class="chip" data-group="history" data-val="DM" style="flex:1 1 45%;">糖尿病 DM</button>
+    <button type="button" class="chip" data-group="history" data-val="Heart" style="flex:1 1 45%;">心脏病</button>
+    <button type="button" class="chip" data-group="history" data-val="CHOL" style="flex:1 1 45%;">高胆固醇</button>
   </div>
+  <input type="text" id="hgt" inputmode="decimal" placeholder="HGT 血糖值（只输入数字，单位 mmol）" class="hidden">
   <input type="text" id="historyOther" placeholder="其他病史">
 </section>
 
 <section>
   <p class="label">手术史</p>
   <div class="row">
-    <button type="button" class="chip" data-group="surgery" data-val="nil">无</button>
-    <button type="button" class="chip" data-group="surgery" data-val="has">有</button>
+    <button type="button" class="chip" data-group="surgery" data-val="nil" style="flex:1 1 45%;">无</button>
+    <button type="button" class="chip" data-group="surgery" data-val="appendix" style="flex:1 1 45%;">阑尾切除</button>
+    <button type="button" class="chip" data-group="surgery" data-val="gallbladder" style="flex:1 1 45%;">胆囊切除</button>
+    <button type="button" class="chip" data-group="surgery" data-val="other" style="flex:1 1 45%;">其他</button>
   </div>
-  <input type="text" id="surgeryDetail" placeholder="手术名称与年份" class="hidden">
+  <input type="text" id="surgeryDetail" placeholder="其他手术（名称与年份）" class="hidden">
 </section>
 
 <section>
@@ -154,28 +174,24 @@
   <p class="label">假牙</p>
   <div class="row">
     <button type="button" class="chip" data-group="denture" data-val="none">无</button>
-    <button type="button" class="chip" data-group="denture" data-val="upper">上排</button>
-    <button type="button" class="chip" data-group="denture" data-val="lower">下排</button>
-    <button type="button" class="chip" data-group="denture" data-val="both">上下都有</button>
+    <button type="button" class="chip" data-group="denture" data-val="yes">有</button>
   </div>
 </section>
 
 <section>
   <p class="label">财物保管</p>
-  <input type="text" id="valuables" placeholder="贵重物品/物品内容" style="margin-top:0;margin-bottom:8px;">
   <div class="row">
-    <button type="button" class="chip" data-group="handover" data-val="patient">交予病人/家属</button>
-    <button type="button" class="chip" data-group="handover" data-val="safe">交予病房保险箱</button>
+    <button type="button" class="chip" data-group="handover" data-val="patient">交给家属</button>
+    <button type="button" class="chip" data-group="handover" data-val="safe">交给医院保险箱</button>
   </div>
 </section>
 
 <section>
   <p class="label">病房饮食</p>
   <div class="row">
-    <button type="button" class="chip" data-group="diet" data-val="normal">普通饮食</button>
-    <button type="button" class="chip" data-group="diet" data-val="soft">软食</button>
+    <button type="button" class="chip" data-group="diet" data-val="porridge">粥</button>
+    <button type="button" class="chip" data-group="diet" data-val="rice">饭</button>
   </div>
-  <input type="text" id="dietOther" placeholder="其他饮食要求">
 </section>
 
 <section>
@@ -276,7 +292,7 @@
 </section>
 
 <script>
-const state = { ownMed:null, history:new Set(), surgery:null, allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false };
+const state = { ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false };
 let manualPre = false, manualPostOp = false, manualPostReview = false;
 
 function setActive(btn, active){ btn.classList.toggle('active', active); }
@@ -285,16 +301,29 @@ document.querySelectorAll('button[data-group]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const group = btn.dataset.group;
     const val = btn.dataset.val;
-    if(group==='history'){
-      if(state.history.has(val)){ state.history.delete(val); setActive(btn,false); }
-      else { state.history.add(val); setActive(btn,true); }
+    if(group==='history' || group==='food' || group==='surgery'){
+      const s = state[group];
+      if(s.has(val)){ s.delete(val); setActive(btn,false); }
+      else {
+        if(group==='surgery'){
+          if(val==='nil'){
+            s.clear();
+            document.querySelectorAll('button[data-group="surgery"]').forEach(b=>setActive(b,false));
+          } else if(s.has('nil')){
+            s.delete('nil');
+            setActive(document.querySelector('button[data-group="surgery"][data-val="nil"]'), false);
+          }
+        }
+        s.add(val); setActive(btn,true);
+      }
     } else {
       document.querySelectorAll('button[data-group="'+group+'"]').forEach(b=>setActive(b,false));
       state[group] = val;
       setActive(btn,true);
     }
     document.getElementById('ownMedDetail').classList.toggle('hidden', state.ownMed!=='yes');
-    document.getElementById('surgeryDetail').classList.toggle('hidden', state.surgery!=='has');
+    document.getElementById('surgeryDetail').classList.toggle('hidden', !state.surgery.has('other'));
+    document.getElementById('hgt').classList.toggle('hidden', !state.history.has('DM'));
     document.getElementById('allergyDetail').classList.toggle('hidden', state.allergy!=='has');
     if(group==='doctor'){
       document.getElementById('doctorOther').classList.toggle('hidden', val!=='__other');
@@ -317,10 +346,29 @@ document.querySelectorAll('button[data-toggle]').forEach(btn=>{
   });
 });
 
-['mealTime','mealFood','ownMedDetail','historyOther','surgeryDetail','allergyDetail','valuables','dietOther','doctorOther','tca','branula','nichibanTime','ctTime'].forEach(id=>{
+['mealTime','mealFood','ownMedDetail','historyOther','surgeryDetail','allergyDetail','hgt','doctorOther','tca','branula','nichibanTime','ctTime'].forEach(id=>{
   const el = document.getElementById(id);
   if(el) el.addEventListener('input', ()=>{ manualPre=false; manualPostOp=false; manualPostReview=false; renderSummary(); renderReports(); });
 });
+
+function localDateStr(offsetDays){
+  const t = new Date();
+  t.setDate(t.getDate()+offsetDays);
+  return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+}
+function syncDateChips(){
+  const v = document.getElementById('mealDate').value;
+  setActive(document.getElementById('mealToday'), v===localDateStr(0));
+  setActive(document.getElementById('mealYesterday'), v===localDateStr(-1));
+}
+function mealDateChanged(){
+  syncDateChips();
+  manualPre=false; manualPostOp=false; manualPostReview=false;
+  renderSummary(); renderReports();
+}
+document.getElementById('mealToday').addEventListener('click', ()=>{ document.getElementById('mealDate').value = localDateStr(0); mealDateChanged(); });
+document.getElementById('mealYesterday').addEventListener('click', ()=>{ document.getElementById('mealDate').value = localDateStr(-1); mealDateChanged(); });
+['input','change'].forEach(ev=>document.getElementById('mealDate').addEventListener(ev, mealDateChanged));
 
 document.getElementById('preReport').addEventListener('input', ()=>{ manualPre=true; });
 document.getElementById('postOpReport').addEventListener('input', ()=>{ manualPostOp=true; });
@@ -342,31 +390,34 @@ document.getElementById('procType').addEventListener('change', (e)=>{
 function line(label, value){ return value ? label+': '+value : label+': —'; }
 
 function renderSummary(){
-  const mealTime = document.getElementById('mealTime').value;
-  const mealFood = document.getElementById('mealFood').value;
+  const mealTime = [fmtMealDate(document.getElementById('mealDate').value), fmtMealTime(document.getElementById('mealTime').value)].filter(Boolean).join(' ');
+  const mealFood = foodList().join(', ');
   const ownMedDetail = document.getElementById('ownMedDetail').value;
   const historyOther = document.getElementById('historyOther').value;
   const surgeryDetail = document.getElementById('surgeryDetail').value;
   const allergyDetail = document.getElementById('allergyDetail').value;
-  const valuables = document.getElementById('valuables').value;
-  const dietOther = document.getElementById('dietOther').value;
 
-  const historyLabels = {HPT:'高血压',DM:'糖尿病',Heart:'心脏病'};
-  const historyText = [...state.history].map(h=>historyLabels[h]).concat(historyOther?[historyOther]:[]).join('、') || '无';
-  const dentureLabels = {none:'无',upper:'上排',lower:'下排',both:'上下都有'};
-  const handoverLabels = {patient:'病人/家属',safe:'病房保险箱'};
-  const dietLabels = {normal:'普通饮食',soft:'软食'};
+  const historyLabels = {HPT:'高血压',DM:'糖尿病',Heart:'心脏病',CHOL:'高胆固醇'};
+  const historyText = [...state.history].map(h=> h==='DM' ? ('糖尿病（HGT: '+(hgtValue()||'未填')+' mmol）') : historyLabels[h]).concat(historyOther?[historyOther]:[]).join('、') || '无';
+  const surgeryParts = [];
+  if(state.surgery.has('appendix')) surgeryParts.push('割盲肠');
+  if(state.surgery.has('gallbladder')) surgeryParts.push('割胆囊');
+  if(state.surgery.has('other')) surgeryParts.push(surgeryDetail || '其他（未填详情）');
+  const surgeryZh = state.surgery.has('nil') ? '无' : surgeryParts.join('、');
+  const dentureLabels = {none:'无',yes:'有'};
+  const handoverLabels = {patient:'家属',safe:'医院保险箱'};
+  const dietLabels = {porridge:'粥',rice:'饭'};
 
   const lines = [
     '【最后进食与药物】',
     line('时间', mealTime), line('食物', mealFood),
     line('自备药物', state.ownMed==='yes' ? ('有 - '+(ownMedDetail||'')) : (state.ownMed==='no' ? '无' : '')),
     '', '【病史】', historyText,
-    '', '【手术史】', state.surgery==='nil' ? '无' : (state.surgery==='has' ? (surgeryDetail||'有（未填详情）') : ''),
+    '', '【手术史】', surgeryZh,
     '', '【过敏史】', state.allergy==='nil' ? 'NIL 无已知过敏' : (state.allergy==='has' ? (allergyDetail||'有（未填详情）') : ''),
     '', '【假牙】', state.denture ? dentureLabels[state.denture] : '',
-    '', '【财物保管】', line('物品', valuables), line('交予', state.handover ? handoverLabels[state.handover] : ''),
-    '', '【病房饮食】', (state.diet ? dietLabels[state.diet] : '') + (dietOther ? '，'+dietOther : ''),
+    '', '【财物保管】', line('交给', state.handover ? handoverLabels[state.handover] : ''),
+    '', '【病房饮食】', state.diet ? dietLabels[state.diet] : '',
     '', '【同意与宣教】',
     (state.consent ? '☑' : '☐') + ' 手术同意书已签署',
     (state.orientation ? '☑' : '☐') + ' 病人环境宣教已完成'
@@ -374,18 +425,27 @@ function renderSummary(){
   document.getElementById('summary').value = lines.join('\n');
 }
 
+function hgtValue(){
+  return document.getElementById('hgt').value.replace(/mmol\/?l?/ig,'').trim();
+}
 function historyText(){
-  const labels = {HPT:'HPT',DM:'DM',Heart:'HEART DISEASE'};
+  const labels = {HPT:'HPT',DM:'DM',Heart:'HEART DISEASE',CHOL:'HIGH CHOLESTEROL'};
   const historyOther = document.getElementById('historyOther').value;
-  const arr = [...state.history].map(h=>labels[h]);
+  const arr = [...state.history].map(h=> h==='DM' ? ('DM (HGT: '+(hgtValue()||'[PENDING]')+' MMOL)') : labels[h]);
   if(historyOther) arr.push(historyOther.toUpperCase());
   return arr.length ? arr.join(', ') : 'NIL';
 }
 function surgeryText(){
-  const surgeryDetail = document.getElementById('surgeryDetail').value;
-  if(state.surgery==='nil') return 'NIL';
-  if(state.surgery==='has') return surgeryDetail ? surgeryDetail.toUpperCase() : '[PENDING DETAIL]';
-  return '[PENDING]';
+  const s = state.surgery;
+  if(s.has('nil')) return 'NIL';
+  const arr = [];
+  if(s.has('appendix')) arr.push('APPENDICECTOMY');
+  if(s.has('gallbladder')) arr.push('CHOLECYSTECTOMY');
+  if(s.has('other')){
+    const d = document.getElementById('surgeryDetail').value.trim();
+    arr.push(d ? d.toUpperCase() : '[PENDING DETAIL]');
+  }
+  return arr.length ? arr.join(', ') : '[PENDING]';
 }
 function allergyText(){
   const allergyDetail = document.getElementById('allergyDetail').value;
@@ -401,9 +461,30 @@ function consentOrientLine(procLabel, withSigned){
   }
   return 'CONSENT FOR '+procLabel+(c?' AND':' [PENDING] AND')+' ORIENTATION '+(o?'DONE':'[PENDING]')+' .';
 }
+function fmtMealTime(v){
+  if(!v) return '';
+  const parts = v.split(':').map(Number);
+  const hh = parts[0], mm = parts[1] || 0;
+  const suffix = hh>=12 ? 'PM' : 'AM';
+  const h12 = (hh%12===0) ? 12 : hh%12;
+  return h12 + (mm ? ':'+String(mm).padStart(2,'0') : '') + suffix;
+}
+function fmtMealDate(v){
+  if(!v) return '';
+  const p = v.split('-').map(Number);
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+function foodList(){
+  const arr = [...state.food].map(f=>f.toUpperCase());
+  const other = document.getElementById('mealFood').value.trim();
+  if(other) arr.push(other.toUpperCase());
+  return arr;
+}
 function mealLine(){
-  const mealTime = document.getElementById('mealTime').value || '';
-  return 'LAST MEAL @ '+mealTime+' .';
+  const time = fmtMealTime(document.getElementById('mealTime').value) || '[TIME]';
+  const date = fmtMealDate(document.getElementById('mealDate').value) || '[DATE]';
+  const foods = foodList();
+  return 'LAST MEAL @ '+time+' '+date+', '+(foods.length ? foods.join(', ') : '[FOOD]')+' .';
 }
 function doctorName(){
   if(state.doctor==='__other'){
@@ -502,16 +583,17 @@ document.getElementById('copyPostOp').addEventListener('click', ()=>copyField('p
 document.getElementById('copyPostReview').addEventListener('click', ()=>copyField('postReviewReport'));
 
 document.getElementById('resetBtn').addEventListener('click', ()=>{
-  document.querySelectorAll('input[type=text], input[type=time]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=text], input[type=time], input[type=date]').forEach(i=>i.value='');
   document.getElementById('procType').value='';
   document.getElementById('extraFields').classList.add('hidden');
   document.querySelectorAll('button.chip').forEach(b=>setActive(b,false));
   document.getElementById('ownMedDetail').classList.add('hidden');
   document.getElementById('surgeryDetail').classList.add('hidden');
+  document.getElementById('hgt').classList.add('hidden');
   document.getElementById('allergyDetail').classList.add('hidden');
   document.getElementById('doctorOther').classList.add('hidden');
   document.getElementById('ctTime').classList.add('hidden');
-  Object.assign(state, {ownMed:null, history:new Set(), surgery:null, allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false});
+  Object.assign(state, {ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false});
   manualPre=false; manualPostOp=false; manualPostReview=false;
   document.getElementById('postReviewSection').classList.remove('hidden');
   document.getElementById('noReviewNote').classList.add('hidden');
