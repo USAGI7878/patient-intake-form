@@ -154,8 +154,8 @@
   <p class="label">手术史</p>
   <div class="row">
     <button type="button" class="chip" data-group="surgery" data-val="nil" style="flex:1 1 45%;">无</button>
-    <button type="button" class="chip" data-group="surgery" data-val="appendix" style="flex:1 1 45%;">阑尾切除</button>
-    <button type="button" class="chip" data-group="surgery" data-val="gallbladder" style="flex:1 1 45%;">胆囊切除</button>
+    <button type="button" class="chip" data-group="surgery" data-val="appendix" style="flex:1 1 45%;">割盲肠</button>
+    <button type="button" class="chip" data-group="surgery" data-val="gallbladder" style="flex:1 1 45%;">割胆囊</button>
     <button type="button" class="chip" data-group="surgery" data-val="other" style="flex:1 1 45%;">其他</button>
   </div>
   <input type="text" id="surgeryDetail" placeholder="其他手术（名称与年份）" class="hidden">
@@ -213,12 +213,13 @@
   <select id="procType">
     <option value="">选择类型</option>
     <option value="phaco">PHACO 白内障手术</option>
-    <option value="injection">EYE INJECTION 眼内注射</option>
+    <option value="injection">IVT 眼内注射</option>
     <option value="pterygium">PTERYGIUM 翼状胬肉切除术</option>
     <option value="trigger">TRIGGER FINGER RELEASE 扳机指松解术</option>
     <option value="coros">COROS 冠状动脉造影</option>
     <option value="colonoscopy">COLONOSCOPY 肠镜检查</option>
     <option value="bcf">BCF CREATION 动静脉瘘造瘘术</option>
+    <option value="general">GENERAL OPERATION 其他手术</option>
   </select>
 
   <div id="extraFields" class="hidden" style="margin-top:10px;">
@@ -240,11 +241,16 @@
     </div>
 
     <div id="branulaBlock" class="hidden">
-      <input type="text" id="branula" placeholder="BRANULA SIZE，例如 20G X2">
+      <input type="text" id="branula" placeholder="BRANULA SIZE，例如 22G 或 20G X2">
+      <input type="text" id="branulaSite" placeholder="BRANULA 部位，例如 LEFT METACARPAL">
     </div>
 
     <div id="nichibanBlock" class="hidden">
       <input type="text" id="nichibanTime" placeholder="NICHIBAN TO OFF AT（小时，例如 1400）">
+    </div>
+
+    <div id="procNameBlock" class="hidden">
+      <input type="text" id="procName" placeholder="手术名称（选填），例如 LEFT INGUINAL HERNIA REPAIR">
     </div>
 
     <div id="doctorBlock">
@@ -254,6 +260,10 @@
         <button type="button" class="chip" data-group="doctor" data-val="DIANA">DIANA</button>
         <button type="button" class="chip" data-group="doctor" data-val="LIM">LIM</button>
         <button type="button" class="chip" data-group="doctor" data-val="LOI">LOI</button>
+        <button type="button" class="chip" data-group="doctor" data-val="NEOH">NEOH</button>
+        <button type="button" class="chip" data-group="doctor" data-val="TEH">TEH</button>
+        <button type="button" class="chip" data-group="doctor" data-val="TAN">TAN</button>
+        <button type="button" class="chip" data-group="doctor" data-val="YEE">YEE</button>
         <button type="button" class="chip" data-group="doctor" data-val="__other">其他</button>
       </div>
       <input type="text" id="doctorOther" placeholder="医生姓名" class="hidden">
@@ -268,6 +278,14 @@
       <input type="text" id="ctTime" placeholder="送 CT 时间（小时，例如 1600）" class="hidden">
     </div>
 
+    <div id="ttoBlock">
+      <p class="subLabel">TTO 出院带药</p>
+      <div class="row">
+        <button type="button" class="chip" data-group="tto" data-val="yes">有 TTO</button>
+        <button type="button" class="chip" data-group="tto" data-val="no">无 TTO</button>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -275,6 +293,12 @@
   <p class="label">PRE 报告 — 术前 / 检查前（可直接编辑后复制）</p>
   <textarea id="preReport" rows="9"></textarea>
   <button type="button" class="actionBtn" id="copyPre">复制 PRE 报告</button>
+
+  <div id="toOtSection">
+    <p class="label" style="margin-top:16px;">送去手术室 / SCOPE — OT 叫人时（可直接编辑后复制）</p>
+    <textarea id="toOtReport" rows="3"></textarea>
+    <button type="button" class="actionBtn" id="copyToOt">复制送 OT 记录</button>
+  </div>
 
   <p class="label" style="margin-top:16px;">POST OP 报告 — 术后刚回病房，医生尚未 review（可直接编辑后复制）</p>
   <textarea id="postOpReport" rows="8"></textarea>
@@ -285,15 +309,15 @@
     <textarea id="postReviewReport" rows="7"></textarea>
     <button type="button" class="actionBtn" id="copyPostReview">复制 POST REVIEW 报告</button>
   </div>
-  <p id="noReviewNote" class="sub hidden" style="margin-top:10px;">此项目模板没有单独的 POST REVIEW 记录，医生 review 后直接在 POST OP 记录上补充即可。</p>
+  <p id="noReviewNote" class="sub hidden" style="margin-top:10px;">没有单独的 POST REVIEW：医生不回 ward 看病人时（如 LIM / TAN），出院内容已经写在 POST OP 里。</p>
 
   <p class="msg" id="copyMsg"></p>
   <button type="button" class="actionBtn secondary" id="resetBtn">清空重填（下一位病人）</button>
 </section>
 
 <script>
-const state = { ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false };
-let manualPre = false, manualPostOp = false, manualPostReview = false;
+const state = { ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), tto:null, allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false };
+let manualPre = false, manualToOt = false, manualPostOp = false, manualPostReview = false;
 
 function setActive(btn, active){ btn.classList.toggle('active', active); }
 
@@ -328,7 +352,7 @@ document.querySelectorAll('button[data-group]').forEach(btn=>{
     if(group==='doctor'){
       document.getElementById('doctorOther').classList.toggle('hidden', val!=='__other');
     }
-    manualPre=false; manualPostOp=false; manualPostReview=false;
+    manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false;
     renderSummary(); renderReports();
   });
 });
@@ -341,14 +365,14 @@ document.querySelectorAll('button[data-toggle]').forEach(btn=>{
     if(key==='needCT'){
       document.getElementById('ctTime').classList.toggle('hidden', !state.needCT);
     }
-    manualPre=false; manualPostOp=false; manualPostReview=false;
+    manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false;
     renderSummary(); renderReports();
   });
 });
 
-['mealTime','mealFood','ownMedDetail','historyOther','surgeryDetail','allergyDetail','hgt','doctorOther','tca','branula','nichibanTime','ctTime'].forEach(id=>{
+['mealTime','mealFood','ownMedDetail','historyOther','surgeryDetail','allergyDetail','hgt','branulaSite','procName','doctorOther','tca','branula','nichibanTime','ctTime'].forEach(id=>{
   const el = document.getElementById(id);
-  if(el) el.addEventListener('input', ()=>{ manualPre=false; manualPostOp=false; manualPostReview=false; renderSummary(); renderReports(); });
+  if(el) el.addEventListener('input', ()=>{ manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false; renderSummary(); renderReports(); });
 });
 
 function localDateStr(offsetDays){
@@ -363,7 +387,7 @@ function syncDateChips(){
 }
 function mealDateChanged(){
   syncDateChips();
-  manualPre=false; manualPostOp=false; manualPostReview=false;
+  manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false;
   renderSummary(); renderReports();
 }
 document.getElementById('mealToday').addEventListener('click', ()=>{ document.getElementById('mealDate').value = localDateStr(0); mealDateChanged(); });
@@ -372,6 +396,7 @@ document.getElementById('mealYesterday').addEventListener('click', ()=>{ documen
 
 document.getElementById('preReport').addEventListener('input', ()=>{ manualPre=true; });
 document.getElementById('postOpReport').addEventListener('input', ()=>{ manualPostOp=true; });
+document.getElementById('toOtReport').addEventListener('input', ()=>{ manualToOt=true; });
 document.getElementById('postReviewReport').addEventListener('input', ()=>{ manualPostReview=true; });
 
 document.getElementById('procType').addEventListener('change', (e)=>{
@@ -379,11 +404,12 @@ document.getElementById('procType').addEventListener('change', (e)=>{
   document.getElementById('extraFields').classList.toggle('hidden', !t);
   document.getElementById('sideRow').classList.toggle('hidden', !['phaco','injection','pterygium','trigger','bcf','coros'].includes(t));
   document.getElementById('fingerBlock').classList.toggle('hidden', t!=='trigger');
-  document.getElementById('branulaBlock').classList.toggle('hidden', t!=='coros');
+  document.getElementById('branulaBlock').classList.toggle('hidden', !['coros','colonoscopy'].includes(t));
+  document.getElementById('procNameBlock').classList.toggle('hidden', t!=='general');
   document.getElementById('nichibanBlock').classList.toggle('hidden', t!=='coros');
-  document.getElementById('tcaBlock').classList.toggle('hidden', !['phaco','injection','pterygium'].includes(t));
+  document.getElementById('tcaBlock').classList.remove('hidden');
   document.getElementById('ctBlock').classList.toggle('hidden', t!=='colonoscopy');
-  manualPre=false; manualPostOp=false; manualPostReview=false;
+  manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false;
   renderReports();
 });
 
@@ -400,8 +426,8 @@ function renderSummary(){
   const historyLabels = {HPT:'高血压',DM:'糖尿病',Heart:'心脏病',CHOL:'高胆固醇'};
   const historyText = [...state.history].map(h=> h==='DM' ? ('糖尿病（HGT: '+(hgtValue()||'未填')+' mmol）') : historyLabels[h]).concat(historyOther?[historyOther]:[]).join('、') || '无';
   const surgeryParts = [];
-  if(state.surgery.has('appendix')) surgeryParts.push('阑尾切除');
-  if(state.surgery.has('gallbladder')) surgeryParts.push('胆囊切除');
+  if(state.surgery.has('appendix')) surgeryParts.push('割盲肠');
+  if(state.surgery.has('gallbladder')) surgeryParts.push('割胆囊');
   if(state.surgery.has('other')) surgeryParts.push(surgeryDetail || '其他（未填详情）');
   const surgeryZh = state.surgery.has('nil') ? '无' : surgeryParts.join('、');
   const dentureLabels = {none:'无',yes:'有'};
@@ -429,7 +455,7 @@ function hgtValue(){
   return document.getElementById('hgt').value.replace(/mmol\/?l?/ig,'').trim();
 }
 function historyText(){
-  const labels = {HPT:'HPT',DM:'DM',Heart:'CAD',CHOL:'hyperlipidemia'};
+  const labels = {HPT:'HPT',DM:'DM',Heart:'HEART DISEASE',CHOL:'HIGH CHOLESTEROL'};
   const historyOther = document.getElementById('historyOther').value;
   const arr = [...state.history].map(h=> h==='DM' ? ('DM (HGT: '+(hgtValue()||'[PENDING]')+' MMOL)') : labels[h]);
   if(historyOther) arr.push(historyOther.toUpperCase());
@@ -498,61 +524,114 @@ function tcaText(){
 }
 function oppositeSide(s){ return s==='LEFT' ? 'RIGHT' : (s==='RIGHT' ? 'LEFT' : '[OPPOSITE SIDE]'); }
 
+function dentureSentence(){
+  if(state.denture==='yes') return 'DENTURES REMOVED.';
+  if(state.denture==='none') return 'NO DENTURES.';
+  return '[DENTURES PENDING].';
+}
+function consentSentence(mid){ return state.consent ? 'CONSENTED'+mid+'.' : 'CONSENT'+mid+' [PENDING].'; }
+function orientSentence(){ return state.orientation ? 'WARD ORIENTATION DONE.' : 'WARD ORIENTATION [PENDING].'; }
+function mealAt(label){
+  const time = fmtMealTime(document.getElementById('mealTime').value) || '[TIME]';
+  const date = fmtMealDate(document.getElementById('mealDate').value) || '[DATE]';
+  const foods = foodList();
+  return label+' '+time+' '+date+', '+(foods.length ? foods.join(', ') : '[FOOD]')+'.';
+}
+function histBlock(hx){
+  return [(hx?'MEDICAL HX: ':'MEDICAL HISTORY: ')+historyText(), (hx?'SURGICAL HX: ':'SURGICAL HISTORY: ')+surgeryText(), 'ALLERGY: '+allergyText()].join('\n');
+}
+function ownMedText(){
+  if(state.ownMed==='no') return 'NIL';
+  if(state.ownMed==='yes'){ const d = document.getElementById('ownMedDetail').value.trim(); return d ? d.toUpperCase() : '[PENDING DETAIL]'; }
+  return '[PENDING]';
+}
+function inVal(id, def){ const v = document.getElementById(id).value.trim(); return v ? v.toUpperCase() : def; }
+
 function renderReports(){
   const t = document.getElementById('procType').value;
   const side = state.side || '[LEFT/RIGHT]';
-  const doctor = doctorName();
+  const docKey = state.doctor || (t==='colonoscopy' ? 'LOI' : (t==='coros' ? 'NEOH' : null));
+  const doctor = state.doctor ? doctorName() : (docKey || '[NAME]');
+  const isNoReturn = (docKey==='LIM' || docKey==='TAN');
   const tca = tcaText();
-  let pre = '', postOp = '', postReview = '', hasReview = true;
+  const isEye = (t==='phaco' || t==='injection' || t==='pterygium');
+  let place;
+  if(docKey==='OOI') place = 'CLINIC';
+  else if(['NEOH','LOI','TEH','YEE'].includes(docKey)) place = '3A DAY CARE WARD';
+  else if(docKey==='DIANA') place = (t==='injection' || t==='pterygium') ? 'DAY CARE WARD' : 'CLINIC';
+  else place = isEye ? 'CLINIC' : '3A DAY CARE WARD';
+  const ttoPart = (state.tto==='no') ? '' : ' WITH TTO';
+  const dischargeTail = ' .ALLOW DISCHARGE'+ttoPart+' .TCA '+tca+' .DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .';
+  const notedLine = 'NOTED FROM DR '+doctor+' ALLOW DISCHARGE'+ttoPart+' .TCA '+tca+' .DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .';
+  const walk = 'PATIENT WALKED IN TO DAY WARD ACCOMPANIED BY CSA STAFF. G/C CONSCIOUS AND ALERT.';
+  const common = 'RESTED PATIENT ON BED. VITAL SIGN CHECKED. PRE OP CHECKLIST DONE. '+orientSentence()+' '+dentureSentence();
+  const otCall = 'RECEIVED CALL FROM OT. SEND PATIENT TO OT VIA WHEELCHAIR. VITAL SIGN CHECKED AND RECORDED. G/C CONSCIOUS AND ALERT.';
+  const base = 'RETURNED TO DAY WARD FROM OT VIA WHEELCHAIR. G/C CONSCIOUS AND ALERT. POST OP CHECKLIST DONE. VITAL SIGN CHECKED AND RECORDED. PATIENT RESTED ON BED. NO ANY COMPLAINT.';
+  const awaitDr = isNoReturn ? '' : ' AWAITING DR '+doctor+' TO REVIEW IN DAY WARD.';
+  const awaitEye = isNoReturn ? '' : ' AWAITING TO REVIEW IN '+place+'.';
+  const preOT = (mid, extras) => [walk, consentSentence(mid), common].concat(extras||[]).concat([mealAt('LAST MEAL AT:'), 'AWAITING OT TEAM CALL.']).join(' ') + '\n\n' + histBlock(false);
+  let pre = '', toOt = '', postOp = '', postReview = '', hasToOt = true, hasReview = true;
 
   if(t==='phaco'){
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+side+' PHACO .','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine(side+' PHACO', true), mealLine(),'HISTORY TAKEN :','','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'EYE TOILET DONE AND EYE DROP 2.5% MIDFRIN AND 1% MYDRIACYL INSTILLED TO '+side+' EYE .AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    const phacoDrop = (state.doctor==='DIANA') ? '' : 'EYE DROP VIGAMOX AND PREDFORTE STAT GIVEN ,';
-    postOp = ['RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,PATIENT '+side+' PHACO DONE UNDER LA .'+side+' EYE SHIELD IN PLACE  ,SLIGHTLY REDNESS SEEN BUT NO ACTIVE BLEEDING .VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT REST IN BED AND CLOSE MONITORED ,'+phacoDrop+'HEALTH TALK GIVEN WITH TIMETABLE FOR EYE DROP.AWAITING TO REVIEW IN CLINIC .'].join('\n');
-    postReview = ['POST REVIEW ','','SEEN BY DR '+doctor+' IN CLINIC .ALLOW TO DISCHARGE WITH EYE DROP VIGAMOX AND PRED-FORTE.TCA '+tca+' .PATIENT AND PATIENT FAMILY MEMBER SHOW CONFIDENT WITH EYE CARE .','DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .'].join('\n');
+    pre = preOT('', ['EYE TOILET DONE.', 'EYEDROP MYDRIACYL AND MYDFRIN INSTILLED OVER '+side+' EYE.']);
+    toOt = otCall;
+    const drops = (state.doctor==='DIANA') ? ' TO INSTILL EYEDROP VIGAMOX AND PRED FORTE AT [TIME].' : ' EYEDROP VIGAMOX AND PRED FORTE INSTILLED NOW.';
+    postOp = base + drops + '\n\nHEALTH TEACHING GIVEN TO PATIENT AND FAMILY MEMBER. UNDERSTOOD.' + ((state.tto==='no') ? '' : '\nRELEASE TO PATIENT:\nDISCHARGE SUMMARY X1\nEDUCATION PAMPHLET X1\nGUTT VIGAMOX X1 BTL\nGUTT PRED FORTE X2 BTL\nEYE TOILET SET X1');
   } else if(t==='injection'){
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+side+' EYE INJECCTION  .','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine(side+' EYE INJECCTION', true), mealLine(),'HISTORY TAKEN :','','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    postOp = ['POST OP','','RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,PATIENT '+side+' EYE INJECCTION DONE UNDER LA .'+side+' EYE PAD IN PLACE .VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT REST IN BED AND CLOSE MONITORED.AWAITING TO REVIEW IN CLINIC .'].join('\n');
-    postReview = ['POST REVIEW ','','SEEN BY DR '+doctor+' IN CLINIC .ALLOW DISCHARGE WITH TTA .TCA '+tca+' .DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .'].join('\n');
+    pre = preOT(' FOR INJ IVT '+side+' EYE UNDER LA');
+    toOt = otCall;
+    postOp = base + ' '+side+' EYE PAD IN PLACE.'+awaitEye;
   } else if(t==='pterygium'){
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+side+' EYE PTERYRIUM.','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine(side+' EYE PTERYRIUM', true), mealLine(),'','HISTORY TAKEN :','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    postOp = ['POST OP','','RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,'+side+' EYE PTERYRIUM DONE UNDER LA .'+side+' EYE PAD IN PLACE .VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT IS COMFORTABLE IN BED AND CLOSE MONITORED.AWAITING TO REVIEW IN CLINIC .'].join('\n');
-    postReview = ['POST REVIEW ','','SEEN BY DR '+doctor+' IN CLINIC .ALLOW DISCHARGE WITH TTA .TCA '+tca+' .DISCHARGE CHECKLIST DONE AND PATIENT ACCOMPANIED HOME BY FAMILY MEMBER .'].join('\n');
+    pre = preOT(' FOR '+side+' EYE PTERYGIUM UNDER LA');
+    toOt = otCall;
+    postOp = base + ' '+side+' EYE PAD IN PLACE.'+awaitEye;
   } else if(t==='trigger'){
     const finger = state.finger || '[FINGER]';
-    const proc = side+' '+finger+' TRIGGER FINGER RELEASE';
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+proc+'.','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine(proc, false), mealLine(),'','HISTORY TAKEN :','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    postOp = ['RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,'+proc+' DONE UNDER LA .DRESSING IN PLACE.NO ACTIVE BLEEDING SEEN .VITAL SIGNS CHECKED IN AIR LOCK.PATIENT IS COMFORTABLE IN BED AND CLOSE MONITORED.AWAITING DR '+doctor+' TO REVIEW IN DAY CARE .'].join('\n');
-    postReview = ''; hasReview = false;
-  } else if(t==='coros'){
-    const branula = document.getElementById('branula').value || '[SIZE]';
-    const nichiban = document.getElementById('nichibanTime').value || '[TIME]';
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR COROS.','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine('COROS', false), mealLine(),'','HISTORY TAKEN :','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'BRANULA SIZE '+branula+' INSERTED.','AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    postOp = ['POST COROS','RECEIVED PATIENT FROM CATH LAB VIA BED ,NICHIBAN DRESSING AT '+side+' RADIAL DRY AND INTACT. NO OOZING OR BLEEDING SEEN. NO HEMATOMA.VITAL SIGNS CHECKED IN AIR LOCK.','PATIENT IS COMFORTABLE IN BED AND CLOSE MONITORED.','NICHIBAN TO OFF AT :'+nichiban+' HRS.','G/C CONSCIOUS ALERT.'].join('\n');
-    postReview = ''; hasReview = false;
-  } else if(t==='colonoscopy'){
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR COLONOSCOPY.','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine('COLONOSCOPY', false), mealLine(),'','HISTORY TAKEN :','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    const postOpLines = ['POST SCOPE','RECEIVED PATIENT FROM ENDOSCOPY ROOM VIA BED ,COLONOSCOPY DONE UNDER SEDATION .VITAL SIGNS CHECKED IN ENDOSCOPY ROOM.PATIENT IS COMFORTABLE IN BED AND CLOSE MONITORED.AWAITING DR '+doctor+' TO REVIEW IN DAY CARE .'];
-    if(state.needCT){
-      const ctTime = document.getElementById('ctTime').value || '[TIME]';
-      postOpLines.push('','IF CT ','CALLED UP FROM RADIOLOGY DEPARTMENT TO SEND PATIENT FOR CT AT '+ctTime+' HRS .PATIENT RESTING ON BED CONTINUE NBM FOR CT SCAN .');
-    }
-    postOp = postOpLines.join('\n');
-    postReview = ['POST REVIEW','REVIEWED BY DR '+doctor+' ,DISCHARGE CHECKLIST DONE,ALLOW PATIENT TO DISCHARGE AFTER CLOSE BILL .'].join('\n');
+    pre = preOT(' FOR '+side+' '+finger+' TRIGGER FINGER RELEASE UNDER LA');
+    toOt = otCall;
+    postOp = base + ' DRESSING IN PLACE. NO ACTIVE BLEEDING SEEN.' + awaitDr;
   } else if(t==='bcf'){
-    const proc = side+' BCF CREATION';
-    pre = ['PATIENT WALK IN TO DAY CARE ACCOMPANIED BY FAMILY MEMBER AND CSA STAFF.PATIENT WAS ADMITTED FOR '+proc+'.','G/C CONSCOIUS AND GENERALLY WELL ,VITAL SIGNS CHECKED .'+consentOrientLine(proc, false), mealLine(),'','HISTORY TAKEN :','ALLERGY HISTORY :'+allergyText(),'MEDICAL :'+historyText(),'SURGICAL :'+surgeryText(),'AT PRESENT ,PATIENT IS COMFORTABLE AND RESTING IN BED .AWAITING OT TEAM TO CALL .'].join('\n');
-    postOp = ['POST OP','','RECEIVED PATIENT FROM AIR LOCK VIA WHEELCHAIR ,'+proc+' DONE UNDER LA .DRESSING IN PLACE.NO ACTIVE BLEEDING SEEN .VITAL SIGNS CHECKED IN AIR LOCK.BP TAKE FROM  '+oppositeSide(state.side)+' UPPER LIMB .PATIENT IS COMFORTABLE IN BED AND CLOSE MONITORED.AWAITING DR '+doctor+' TO REVIEW IN DAY CARE .'].join('\n');
-    postReview = ['POST REVIEW ','REVIEWED BY DR '+doctor+' ,ALLOW DISCHARGE WITH MEMO.WAITING FOR BILLING TO CLOSE BILL .'].join('\n');
+    pre = preOT(' FOR '+side+' BCF CREATION UNDER LA');
+    toOt = otCall;
+    postOp = base + ' DRESSING IN PLACE. NO ACTIVE BLEEDING SEEN. BP TAKE FROM '+oppositeSide(state.side)+' UPPER LIMB.' + awaitDr;
+  } else if(t==='general'){
+    const proc = inVal('procName', '');
+    pre = preOT(proc ? ' FOR '+proc : '');
+    toOt = otCall;
+    postOp = base + awaitDr;
+  } else if(t==='colonoscopy'){
+    const doc = doctor;
+    pre = [walk, consentSentence(' FOR COLONOSCOPY UNDER SEDATION BY DR '+doc), common, 'BOWEL CLEARED.', mealAt('LAST MEAL AT:'), 'AWAITING SCOPE TEAM CALL.', 'BRANULA SIZE '+inVal('branula','[SIZE]')+' INSERTED AT '+inVal('branulaSite','[SITE]')+'.'].join(' ') + '\n\n' + histBlock(false);
+    toOt = 'RECEIVED CALL FROM SCOPE, SEND PATIENT TO SCOPE VIA WHEELCHAIR.VITAL SIGN CHECKED AND RECORDED. G/C CONSCIOUS AND ALERT.';
+    postOp = 'RETURNED TO WARD VIA BED. G/C SLIGHT DROWSY BUT AROUSABLE. VITAL SIGN CHECKED AND RECORDED. RESTED ON BED.\nRECEIVED FROM SCOPE:\nREPORT X1\nSPECIMEN X [QTY] (SENT TO LAB)\nPRONTO DRY X1\nNASAL PRONG X1';
+    if(state.needCT){
+      postOp += '\n\nCALLED UP FROM RADIOLOGY DEPARTMENT TO SEND PATIENT FOR CT AT '+inVal('ctTime','[TIME]')+' HRS. PATIENT RESTING ON BED CONTINUE NBM FOR CT SCAN.';
+    }
+  } else if(t==='coros'){
+    const doc = (docKey==='NEOH') ? 'NEOH KH' : doctor;
+    const site = inVal('branulaSite','[SITE]');
+    pre = ['WALKED IN TO DAY WARD ACCOMPANIED BY CSA STAFF.', consentSentence(' FOR COROS UNDER LA BY DR '+doc+' TODAY'), 'VITAL SIGN RECORDED.', orientSentence(), 'CATH LAB PRE PROCEDURE CHECKLIST DONE. GOWN CHANGED.', dentureSentence(), mealAt('LAST MEAL:'), 'BRANULA SIZE '+inVal('branula','[SIZE]')+' INSERTED.', 'PT RESTING ON BED. AWAITING CATH LAB STAFF CALL.'].join(' ') + '\n\n' + histBlock(true) + '\n\nSELF TOOK OWN TTO: '+ownMedText();
+    postOp = 'RETURNED TO DAY WARD FROM CATH LAB VIA BED. G/C CONSCIOUS ALERT. NICHIBAN DRESSING AT '+side+' RADIAL DRY AND INTACT. NO OOZING OR BLEEDING SEEN. NO HEMATOMA. NICHIBAN TO OFF AT: '+inVal('nichibanTime','[TIME]')+' HRS.\nRECEIVED FROM CATH LAB STAFF:\nCOROS AND REPORT WITH CD (RED FILE) X1\nPT WHITE FOLDER X1\nICL BILLING FORM X1\n\nVITAL SIGNS RECORDED. BRANULA OVER '+site+' OFF COMPLETELY.';
+    hasToOt = false;
   } else {
     pre = '请先选择手术 / 检查类型。';
-    postOp = ''; postReview = ''; hasReview = false;
+    hasReview = false;
   }
 
+  if(t){
+    if(isNoReturn){
+      postOp += ((t==='phaco' || t==='colonoscopy' || t==='coros') ? '\n\n' : ' ') + notedLine;
+      hasReview = false;
+    } else {
+      postReview = 'SEEN BY DR '+doctor+' IN '+place+dischargeTail;
+      hasReview = true;
+    }
+  }
+  document.getElementById('toOtSection').classList.toggle('hidden', !hasToOt);
   document.getElementById('postReviewSection').classList.toggle('hidden', !hasReview);
   document.getElementById('noReviewNote').classList.toggle('hidden', hasReview);
-
   if(!manualPre) document.getElementById('preReport').value = pre;
+  if(!manualToOt) document.getElementById('toOtReport').value = toOt;
   if(!manualPostOp) document.getElementById('postOpReport').value = postOp;
   if(!manualPostReview) document.getElementById('postReviewReport').value = postReview;
 }
@@ -580,6 +659,7 @@ async function copyField(id){
 document.getElementById('copySummary').addEventListener('click', ()=>copyField('summary'));
 document.getElementById('copyPre').addEventListener('click', ()=>copyField('preReport'));
 document.getElementById('copyPostOp').addEventListener('click', ()=>copyField('postOpReport'));
+document.getElementById('copyToOt').addEventListener('click', ()=>copyField('toOtReport'));
 document.getElementById('copyPostReview').addEventListener('click', ()=>copyField('postReviewReport'));
 
 document.getElementById('resetBtn').addEventListener('click', ()=>{
@@ -593,8 +673,8 @@ document.getElementById('resetBtn').addEventListener('click', ()=>{
   document.getElementById('allergyDetail').classList.add('hidden');
   document.getElementById('doctorOther').classList.add('hidden');
   document.getElementById('ctTime').classList.add('hidden');
-  Object.assign(state, {ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false});
-  manualPre=false; manualPostOp=false; manualPostReview=false;
+  Object.assign(state, {ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), tto:null, allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false});
+  manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false;
   document.getElementById('postReviewSection').classList.remove('hidden');
   document.getElementById('noReviewNote').classList.add('hidden');
   renderSummary(); renderReports();
