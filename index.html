@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Day Care 病人记录 & 报告生成</title>
+<title>Day Care</title>
 <style>
   :root{
     --bg:#F7F8FA;
@@ -15,9 +15,24 @@
     --accent-bg:#E6F4F2;
     --accent-border:#0F766E;
     --success:#0F766E;
+    --textarea-bg:#FAFBFC;
     --radius:10px;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#111827;
+      --surface:#1F2937;
+      --border:#374151;
+      --text:#F3F4F6;
+      --text-secondary:#9CA3AF;
+      --accent:#2DD4BF;
+      --accent-bg:#134E4A;
+      --accent-border:#2DD4BF;
+      --success:#2DD4BF;
+      --textarea-bg:#18212F;
+    }
   }
   *{box-sizing:border-box;}
   body{
@@ -29,6 +44,15 @@
     padding-bottom:60px;
     -webkit-tap-highlight-color:transparent;
   }
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .langSwitch{display:flex;gap:0;flex:0 0 auto;}
+  .langSwitch button{
+    min-height:34px;padding:4px 12px;font-size:13px;font-family:var(--font);
+    border:1px solid var(--accent-border);background:var(--surface);color:var(--accent);cursor:pointer;
+  }
+  .langSwitch button:first-child{border-radius:8px 0 0 8px;}
+  .langSwitch button:last-child{border-radius:0 8px 8px 0;border-left:none;}
+  .langSwitch button.active{background:var(--accent);color:#fff;font-weight:600;}
   h1{font-size:17px;margin:0 0 4px;}
   .sub{font-size:12px;color:var(--text-secondary);margin:0 0 18px;}
   section{
@@ -77,7 +101,7 @@
     font-family:var(--mono);
     font-size:13px;
     resize:vertical;
-    background:#FAFBFC;
+    background:var(--textarea-bg);
     margin-top:0;
   }
   .hidden{display:none !important;}
@@ -94,6 +118,10 @@
     cursor:pointer;
     margin-top:8px;
   }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .actionBtn:not(.secondary){color:#0B1F1D;}
+    :root:not([data-theme="light"]) .langSwitch button.active{color:#0B1F1D;}
+  }
   .actionBtn.secondary{
     background:var(--surface);
     color:var(--accent);
@@ -106,160 +134,168 @@
 </head>
 <body>
 
-<h1>Day Care 病人快速记录</h1>
-<p class="sub">点选为主，填完可一键复制摘要或按手术类型生成 PRE/POST 报告</p>
+<div class="topbar">
+  <div>
+    <h1 data-i18n="title"></h1>
+    <p class="sub" data-i18n="subtitle"></p>
+  </div>
+  <div class="langSwitch">
+    <button type="button" id="langZh">中文</button>
+    <button type="button" id="langEn">EN</button>
+  </div>
+</div>
 
 <section>
-  <p class="label">最后进食与药物</p>
-  <p class="subLabel" style="margin-top:0;">最后进食的日期与时间</p>
+  <p class="label" data-i18n="secMeal"></p>
+  <p class="subLabel" style="margin-top:0;" data-i18n="mealDateLbl"></p>
   <div class="row">
-    <button type="button" class="chip" id="mealToday" style="flex:1 1 40%;">今天</button>
-    <button type="button" class="chip" id="mealYesterday" style="flex:1 1 40%;">昨天</button>
+    <button type="button" class="chip" id="mealToday" style="flex:1 1 40%;" data-i18n="today"></button>
+    <button type="button" class="chip" id="mealYesterday" style="flex:1 1 40%;" data-i18n="yesterday"></button>
   </div>
   <div class="row">
     <input type="date" id="mealDate" style="flex:1;margin-top:0;">
     <input type="time" id="mealTime" style="flex:1;margin-top:0;">
   </div>
-  <p class="subLabel">最后进食的食物</p>
+  <p class="subLabel" data-i18n="mealFoodLbl"></p>
   <div class="row">
-    <button type="button" class="chip" data-group="food" data-val="rice">rice 米饭</button>
-    <button type="button" class="chip" data-group="food" data-val="noodle">noodle 面🍜</button>
-     <button type="button" class="chip" data-group="food" data-val="coffee">bread 面包🍞</button>
-    <button type="button" class="chip" data-group="food" data-val="kuih">kuih 糕🍮</button>
-    <button type="button" class="chip" data-group="food" data-val="kuih">biscuit 饼干🍪</button>
-    <button type="button" class="chip" data-group="food" data-val="eggs">eggs 蛋🍳🥚</button>
-    <button type="button" class="chip" data-group="food" data-val="coffee">coffee 咖啡☕</button>
-        <button type="button" class="chip" data-group="food" data-val="milk">milk 奶🥛</button>
-    <button type="button" class="chip" data-group="food" data-val="oat">oat 燕麦</button>
+    <button type="button" class="chip" data-group="food" data-val="rice" data-i18n="food_rice"></button>
+    <button type="button" class="chip" data-group="food" data-val="noodle" data-i18n="food_noodle"></button>
+    <button type="button" class="chip" data-group="food" data-val="bread" data-i18n="food_bread"></button>
+    <button type="button" class="chip" data-group="food" data-val="kuih" data-i18n="food_kuih"></button>
+    <button type="button" class="chip" data-group="food" data-val="biscuit" data-i18n="food_biscuit"></button>
+    <button type="button" class="chip" data-group="food" data-val="eggs" data-i18n="food_eggs"></button>
+    <button type="button" class="chip" data-group="food" data-val="coffee" data-i18n="food_coffee"></button>
+    <button type="button" class="chip" data-group="food" data-val="milk" data-i18n="food_milk"></button>
+    <button type="button" class="chip" data-group="food" data-val="oat" data-i18n="food_oat"></button>
   </div>
-  <input type="text" id="mealFood" placeholder="其他食物（没有的选项自己输入）" style="margin-top:0;margin-bottom:12px;">
+  <input type="text" id="mealFood" data-i18n-ph="mealFoodPh" style="margin-top:0;margin-bottom:12px;">
   <div class="row">
-    <button type="button" class="chip" data-group="ownMed" data-val="yes">自备药物：有</button>
-    <button type="button" class="chip" data-group="ownMed" data-val="no">自备药物：无</button>
+    <button type="button" class="chip" data-group="ownMed" data-val="yes" data-i18n="ownMedYes"></button>
+    <button type="button" class="chip" data-group="ownMed" data-val="no" data-i18n="ownMedNo"></button>
   </div>
-  <input type="text" id="ownMedDetail" placeholder="药物详情" class="hidden">
+  <input type="text" id="ownMedDetail" data-i18n-ph="ownMedPh" class="hidden">
 </section>
 
 <section>
-  <p class="label">病史</p>
+  <p class="label" data-i18n="secHistory"></p>
   <div class="row">
-    <button type="button" class="chip" data-group="history" data-val="HPT" style="flex:1 1 45%;">高血压 HPT</button>
-    <button type="button" class="chip" data-group="history" data-val="DM" style="flex:1 1 45%;">高血糖 DM</button>
-    <button type="button" class="chip" data-group="history" data-val="Heart" style="flex:1 1 45%;">心脏病</button>
-    <button type="button" class="chip" data-group="history" data-val="CHOL" style="flex:1 1 45%;">高血脂</button>
+    <button type="button" class="chip" data-group="history" data-val="HPT" style="flex:1 1 45%;" data-i18n="h_HPT"></button>
+    <button type="button" class="chip" data-group="history" data-val="DM" style="flex:1 1 45%;" data-i18n="h_DM"></button>
+    <button type="button" class="chip" data-group="history" data-val="Heart" style="flex:1 1 45%;" data-i18n="h_Heart"></button>
+    <button type="button" class="chip" data-group="history" data-val="CHOL" style="flex:1 1 45%;" data-i18n="h_CHOL"></button>
   </div>
-  <input type="text" id="hgt" inputmode="decimal" placeholder="HGT 血糖值（只输入数字，单位 mmol）" class="hidden">
-  <input type="text" id="historyOther" placeholder="其他病史">
+  <input type="text" id="hgt" inputmode="decimal" data-i18n-ph="hgtPh" class="hidden">
+  <input type="text" id="historyOther" data-i18n-ph="historyOtherPh">
 </section>
 
 <section>
-  <p class="label">手术史</p>
+  <p class="label" data-i18n="secSurgery"></p>
   <div class="row">
-    <button type="button" class="chip" data-group="surgery" data-val="nil" style="flex:1 1 45%;">无</button>
-    <button type="button" class="chip" data-group="surgery" data-val="appendix" style="flex:1 1 45%;">阑尾切除术</button>
-    <button type="button" class="chip" data-group="surgery" data-val="gallbladder" style="flex:1 1 45%;">胆囊切除术</button>
-    <button type="button" class="chip" data-group="surgery" data-val="other" style="flex:1 1 45%;">其他</button>
+    <button type="button" class="chip" data-group="surgery" data-val="nil" style="flex:1 1 45%;" data-i18n="s_nil"></button>
+    <button type="button" class="chip" data-group="surgery" data-val="appendix" style="flex:1 1 45%;" data-i18n="s_appendix"></button>
+    <button type="button" class="chip" data-group="surgery" data-val="gallbladder" style="flex:1 1 45%;" data-i18n="s_gallbladder"></button>
+    <button type="button" class="chip" data-group="surgery" data-val="other" style="flex:1 1 45%;" data-i18n="s_other"></button>
   </div>
-  <input type="text" id="surgeryDetail" placeholder="其他手术（名称与年份）" class="hidden">
+  <input type="text" id="surgeryDetail" data-i18n-ph="surgeryPh" class="hidden">
 </section>
 
 <section>
-  <p class="label">过敏史</p>
+  <p class="label" data-i18n="secAllergy"></p>
   <div class="row">
-    <button type="button" class="chip" data-group="allergy" data-val="nil">NIL 无</button>
-    <button type="button" class="chip" data-group="allergy" data-val="seafood">海鲜 SEAFOOD🦐</button>
-    <button type="button" class="chip" data-group="allergy" data-val="has">其他过敏</button>
+    <button type="button" class="chip" data-group="allergy" data-val="nil" data-i18n="a_nil"></button>
+    <button type="button" class="chip" data-group="allergy" data-val="seafood" data-i18n="a_seafood"></button>
+    <button type="button" class="chip" data-group="allergy" data-val="has" data-i18n="a_has"></button>
   </div>
-  <input type="text" id="allergyDetail" placeholder="药物/食物/乳胶过敏内容" class="hidden">
+  <input type="text" id="allergyDetail" data-i18n-ph="allergyPh" class="hidden">
 </section>
 
 <section>
-  <p class="label">假牙</p>
+  <p class="label" data-i18n="secDenture"></p>
   <div class="row">
-    <button type="button" class="chip" data-group="denture" data-val="none">无</button>
-    <button type="button" class="chip" data-group="denture" data-val="yes">有</button>
-  </div>
-</section>
-
-<section>
-  <p class="label">财物保管</p>
-  <div class="row">
-    <button type="button" class="chip" data-group="handover" data-val="patient">交给家属</button>
-    <button type="button" class="chip" data-group="handover" data-val="safe">交给医院保险箱</button>
+    <button type="button" class="chip" data-group="denture" data-val="none" data-i18n="d_none"></button>
+    <button type="button" class="chip" data-group="denture" data-val="yes" data-i18n="d_yes"></button>
   </div>
 </section>
 
 <section>
-  <p class="label">病房饮食</p>
+  <p class="label" data-i18n="secHandover"></p>
   <div class="row">
-    <button type="button" class="chip" data-group="diet" data-val="porridge">粥</button>
-    <button type="button" class="chip" data-group="diet" data-val="rice">饭</button>
+    <button type="button" class="chip" data-group="handover" data-val="patient" data-i18n="ho_patient"></button>
+    <button type="button" class="chip" data-group="handover" data-val="safe" data-i18n="ho_safe"></button>
   </div>
 </section>
 
 <section>
-  <p class="label">同意与宣教</p>
+  <p class="label" data-i18n="secDiet"></p>
+  <div class="row">
+    <button type="button" class="chip" data-group="diet" data-val="porridge" data-i18n="diet_porridge"></button>
+    <button type="button" class="chip" data-group="diet" data-val="rice" data-i18n="diet_rice"></button>
+  </div>
+</section>
+
+<section>
+  <p class="label" data-i18n="secConsent"></p>
   <div class="fieldGroup" style="gap:8px;">
-    <button type="button" class="chip wide" data-toggle="consent">手术同意书已签署</button>
-    <button type="button" class="chip wide" data-toggle="orientation">病人环境宣教已完成</button>
+    <button type="button" class="chip wide" data-toggle="consent" data-i18n="consentBtn"></button>
+    <button type="button" class="chip wide" data-toggle="orientation" data-i18n="orientBtn"></button>
   </div>
 </section>
 
 <section>
-  <p class="label">摘要（点选记录用，非报告）</p>
+  <p class="label" data-i18n="secSummary"></p>
   <textarea id="summary" rows="9" readonly></textarea>
-  <button type="button" class="actionBtn" id="copySummary">复制摘要</button>
+  <button type="button" class="actionBtn" id="copySummary" data-i18n="copySummary"></button>
 </section>
 
 <section>
-  <p class="label">手术 / 检查类型</p>
+  <p class="label" data-i18n="secProc"></p>
   <select id="procType">
-    <option value="">选择类型</option>
-    <option value="phaco">PHACO 白内障手术</option>
-    <option value="injection">IVT 眼内注射</option>
-    <option value="pterygium">PTERYGIUM 翼状胬肉切除术</option>
-    <option value="trigger">TRIGGER FINGER RELEASE 扳机指松解术</option>
-    <option value="coros">COROS 冠状动脉造影</option>
-    <option value="colonoscopy">COLONOSCOPY 肠镜检查</option>
-    <option value="ogds">OGDS 胃镜检查</option>
-    <option value="ogds_colon">OGDS + COLONOSCOPY 胃镜加肠镜</option>
-    <option value="bcf">BCF CREATION 动静脉瘘造瘘术</option>
-    <option value="general">GENERAL OPERATION 其他手术</option>
+    <option value="" data-i18n="procSelect"></option>
+    <option value="phaco" data-i18n="p_phaco"></option>
+    <option value="injection" data-i18n="p_injection"></option>
+    <option value="pterygium" data-i18n="p_pterygium"></option>
+    <option value="trigger" data-i18n="p_trigger"></option>
+    <option value="coros" data-i18n="p_coros"></option>
+    <option value="colonoscopy" data-i18n="p_colonoscopy"></option>
+    <option value="ogds" data-i18n="p_ogds"></option>
+    <option value="ogds_colon" data-i18n="p_ogds_colon"></option>
+    <option value="bcf" data-i18n="p_bcf"></option>
+    <option value="general" data-i18n="p_general"></option>
   </select>
 
   <div id="extraFields" class="hidden" style="margin-top:10px;">
 
     <div id="sideRow" class="row">
-      <button type="button" class="chip" data-group="side" data-val="LEFT">左 LEFT</button>
-      <button type="button" class="chip" data-group="side" data-val="RIGHT">右 RIGHT</button>
+      <button type="button" class="chip" data-group="side" data-val="LEFT" data-i18n="sideLeft"></button>
+      <button type="button" class="chip" data-group="side" data-val="RIGHT" data-i18n="sideRight"></button>
     </div>
 
     <div id="fingerBlock" class="hidden">
-      <p class="subLabel">手指</p>
+      <p class="subLabel" data-i18n="fingerLbl"></p>
       <div class="row">
-        <button type="button" class="chip" data-group="finger" data-val="THUMB">拇指</button>
-        <button type="button" class="chip" data-group="finger" data-val="INDEX FINGER">食指</button>
-        <button type="button" class="chip" data-group="finger" data-val="MIDDLE FINGER">中指</button>
-        <button type="button" class="chip" data-group="finger" data-val="RING FINGER">无名指</button>
-        <button type="button" class="chip" data-group="finger" data-val="LITTLE FINGER">小指</button>
+        <button type="button" class="chip" data-group="finger" data-val="THUMB" data-i18n="f_THUMB"></button>
+        <button type="button" class="chip" data-group="finger" data-val="INDEX FINGER" data-i18n="f_INDEX"></button>
+        <button type="button" class="chip" data-group="finger" data-val="MIDDLE FINGER" data-i18n="f_MIDDLE"></button>
+        <button type="button" class="chip" data-group="finger" data-val="RING FINGER" data-i18n="f_RING"></button>
+        <button type="button" class="chip" data-group="finger" data-val="LITTLE FINGER" data-i18n="f_LITTLE"></button>
       </div>
     </div>
 
     <div id="branulaBlock" class="hidden">
-      <input type="text" id="branula" placeholder="BRANULA SIZE，例如 22G 或 20G X2">
-      <input type="text" id="branulaSite" placeholder="BRANULA 部位，例如 LEFT METACARPAL">
+      <input type="text" id="branula" data-i18n-ph="branulaPh">
+      <input type="text" id="branulaSite" data-i18n-ph="branulaSitePh">
     </div>
 
     <div id="nichibanBlock" class="hidden">
-      <input type="text" id="nichibanTime" placeholder="NICHIBAN TO OFF AT（小时，例如 1400）">
+      <input type="text" id="nichibanTime" data-i18n-ph="nichibanPh">
     </div>
 
     <div id="procNameBlock" class="hidden">
-      <input type="text" id="procName" placeholder="手术名称（选填），例如 LEFT INGUINAL HERNIA REPAIR">
+      <input type="text" id="procName" data-i18n-ph="procNamePh">
     </div>
 
     <div id="doctorBlock">
-      <p class="subLabel">主治 / 复诊医生</p>
+      <p class="subLabel" data-i18n="doctorLbl"></p>
       <div class="row">
         <button type="button" class="chip" data-group="doctor" data-val="OOI">OOI</button>
         <button type="button" class="chip" data-group="doctor" data-val="DIANA">DIANA</button>
@@ -269,34 +305,34 @@
         <button type="button" class="chip" data-group="doctor" data-val="TEH">TEH</button>
         <button type="button" class="chip" data-group="doctor" data-val="TAN">TAN</button>
         <button type="button" class="chip" data-group="doctor" data-val="YEE">YEE</button>
-        <button type="button" class="chip" data-group="doctor" data-val="__other">其他</button>
+        <button type="button" class="chip" data-group="doctor" data-val="__other" data-i18n="docOther"></button>
       </div>
-      <input type="text" id="doctorOther" placeholder="医生姓名" class="hidden">
+      <input type="text" id="doctorOther" data-i18n-ph="doctorOtherPh" class="hidden">
     </div>
 
     <div id="tcaBlock" class="hidden">
-      <input type="text" id="tca" placeholder="复诊安排（默认：1 WEEK LATER）">
+      <input type="text" id="tca" data-i18n-ph="tcaPh">
     </div>
 
     <div id="ctBlock" class="hidden">
-      <button type="button" class="chip wide" data-toggle="needCT">需要送 CT</button>
-      <input type="text" id="ctTime" placeholder="送 CT 时间（小时，例如 1600）" class="hidden">
+      <button type="button" class="chip wide" data-toggle="needCT" data-i18n="needCT"></button>
+      <input type="text" id="ctTime" data-i18n-ph="ctPh" class="hidden">
     </div>
 
     <div id="specimenBlock" class="hidden">
-      <p class="subLabel">Specimen 活检</p>
+      <p class="subLabel" data-i18n="specimenLbl"></p>
       <div class="row">
-        <button type="button" class="chip" data-group="specimen" data-val="yes">有 specimen</button>
-        <button type="button" class="chip" data-group="specimen" data-val="no">无 specimen</button>
+        <button type="button" class="chip" data-group="specimen" data-val="yes" data-i18n="spec_yes"></button>
+        <button type="button" class="chip" data-group="specimen" data-val="no" data-i18n="spec_no"></button>
       </div>
-      <input type="text" id="specimenText" placeholder="例如 SIGMOID POLYPS FOR HPE & CAECAL POLYPS FOR HPE" class="hidden" style="margin-top:0;">
+      <input type="text" id="specimenText" data-i18n-ph="specimenPh" class="hidden" style="margin-top:0;">
     </div>
 
     <div id="ttoBlock">
-      <p class="subLabel">TTO 出院带药</p>
+      <p class="subLabel" data-i18n="ttoLbl"></p>
       <div class="row">
-        <button type="button" class="chip" data-group="tto" data-val="yes">有 TTO</button>
-        <button type="button" class="chip" data-group="tto" data-val="no">无 TTO</button>
+        <button type="button" class="chip" data-group="tto" data-val="yes" data-i18n="tto_yes"></button>
+        <button type="button" class="chip" data-group="tto" data-val="no" data-i18n="tto_no"></button>
       </div>
     </div>
 
@@ -304,32 +340,207 @@
 </section>
 
 <section>
-  <p class="label">PRE 报告 — 术前 / 检查前（可直接编辑后复制）</p>
+  <p class="label" data-i18n="preLbl"></p>
   <textarea id="preReport" rows="9"></textarea>
-  <button type="button" class="actionBtn" id="copyPre">复制 PRE 报告</button>
+  <button type="button" class="actionBtn" id="copyPre" data-i18n="copyPre"></button>
 
   <div id="toOtSection">
-    <p class="label" style="margin-top:16px;">送去手术室 / SCOPE — OT 叫人时（可直接编辑后复制）</p>
+    <p class="label" style="margin-top:16px;" data-i18n="toOtLbl"></p>
     <textarea id="toOtReport" rows="3"></textarea>
-    <button type="button" class="actionBtn" id="copyToOt">复制送 OT 记录</button>
+    <button type="button" class="actionBtn" id="copyToOt" data-i18n="copyToOt"></button>
   </div>
 
-  <p class="label" style="margin-top:16px;">POST OP 报告 — 术后刚回病房，医生尚未 review（可直接编辑后复制）</p>
+  <p class="label" style="margin-top:16px;" data-i18n="postOpLbl"></p>
   <textarea id="postOpReport" rows="8"></textarea>
-  <button type="button" class="actionBtn" id="copyPostOp">复制 POST OP 报告</button>
+  <button type="button" class="actionBtn" id="copyPostOp" data-i18n="copyPostOp"></button>
 
   <div id="postReviewSection">
-    <p class="label" style="margin-top:16px;">POST REVIEW 报告 — 医生看诊后，可以出院（可直接编辑后复制）</p>
+    <p class="label" style="margin-top:16px;" data-i18n="postReviewLbl"></p>
     <textarea id="postReviewReport" rows="7"></textarea>
-    <button type="button" class="actionBtn" id="copyPostReview">复制 POST REVIEW 报告</button>
+    <button type="button" class="actionBtn" id="copyPostReview" data-i18n="copyPostReview"></button>
   </div>
-  <p id="noReviewNote" class="sub hidden" style="margin-top:10px;">没有单独的 POST REVIEW：出院内容已经写在 POST OP 里（如 LIM / TAN 不回 ward 看病人，或 DIANA 的 IVT / PTERYGIUM）。</p>
+  <p id="noReviewNote" class="sub hidden" style="margin-top:10px;" data-i18n="noReviewNote"></p>
 
   <p class="msg" id="copyMsg"></p>
-  <button type="button" class="actionBtn secondary" id="resetBtn">清空重填（下一位病人）</button>
+  <button type="button" class="actionBtn secondary" id="resetBtn" data-i18n="resetBtn"></button>
 </section>
 
 <script>
+/* ---------- i18n ---------- */
+const I18N = {
+zh:{
+  title:"日间病房（Day Care）护理记录与报告生成",
+  subtitle:"以点选为主；可复制评估摘要，或按手术/操作类型生成术前、术后护理记录（报告正文为英文）",
+  secMeal:"末次进食（禁食状态）与自备药物",
+  mealDateLbl:"末次进食日期与时间",
+  today:"今天", yesterday:"昨天",
+  mealFoodLbl:"末次进食内容",
+  food_rice:"rice 米饭🍚", food_noodle:"noodle 面条🍜", food_bread:"bread 面包🍞", food_kuih:"kuih 马来糕点🍮", food_biscuit:"biscuit 饼干🍪",
+  food_eggs:"eggs 鸡蛋🍳", food_coffee:"coffee 咖啡☕", food_milk:"milk 牛奶🥛", food_oat:"oat 燕麦",
+  mealFoodPh:"其他食物（没有的选项请自行输入）",
+  ownMedYes:"自备药物：有", ownMedNo:"自备药物：无", ownMedPh:"药物名称、剂量及末次服用时间",
+  secHistory:"既往病史",
+  h_HPT:"高血压 HPT", h_DM:"糖尿病 DM", h_Heart:"心脏病", h_CHOL:"高脂血症",
+  hgtPh:"HGT 指尖血糖（仅输入数字，单位 mmol/L）",
+  historyOtherPh:"其他既往病史",
+  secSurgery:"既往手术史",
+  s_nil:"无", s_appendix:"阑尾切除术", s_gallbladder:"胆囊切除术", s_other:"其他",
+  surgeryPh:"其他手术（名称与年份）",
+  secAllergy:"过敏史",
+  a_nil:"NIL 无已知过敏", a_seafood:"海鲜过敏🦐", a_has:"其他过敏",
+  allergyPh:"药物 / 食物 / 乳胶过敏原及反应",
+  secDenture:"义齿（假牙）",
+  d_none:"无", d_yes:"有（已取下）",
+  secHandover:"贵重物品保管",
+  ho_patient:"交由家属保管", ho_safe:"存放医院保险箱",
+  secDiet:"病房饮食",
+  diet_porridge:"稀粥", diet_rice:"米饭",
+  secConsent:"知情同意与病区宣教",
+  consentBtn:"手术知情同意书已签署", orientBtn:"病区环境宣教已完成",
+  secSummary:"护理评估摘要（点选记录用，非正式报告）",
+  copySummary:"复制评估摘要",
+  secProc:"手术 / 操作类型",
+  procSelect:"请选择类型",
+  p_phaco:"PHACO 白内障超声乳化术", p_injection:"IVT 玻璃体腔注射", p_pterygium:"PTERYGIUM 翼状胬肉切除术",
+  p_trigger:"TRIGGER FINGER RELEASE 扳机指松解术", p_coros:"COROS 冠状动脉造影", p_colonoscopy:"COLONOSCOPY 结肠镜检查",
+  p_ogds:"OGDS 食管胃十二指肠镜检查", p_ogds_colon:"OGDS + COLONOSCOPY 胃镜加结肠镜检查",
+  p_bcf:"BCF 肱动脉-头静脉内瘘成形术", p_general:"GENERAL OPERATION 其他手术",
+  sideLeft:"左侧 LEFT", sideRight:"右侧 RIGHT",
+  fingerLbl:"患指",
+  f_THUMB:"拇指", f_INDEX:"示指", f_MIDDLE:"中指", f_RING:"环指", f_LITTLE:"小指",
+  branulaPh:"静脉留置针型号（BRANULA SIZE），例如 22G 或 20G X2",
+  branulaSitePh:"留置针穿刺部位，例如 LEFT METACARPAL",
+  nichibanPh:"NICHIBAN 压迫敷贴拆除时间（24 小时制，例如 1400）",
+  procNamePh:"手术名称（选填），例如 LEFT INGUINAL HERNIA REPAIR",
+  doctorLbl:"主刀 / 复诊医生", docOther:"其他", doctorOtherPh:"医生姓名",
+  tcaPh:"复诊安排 TCA（默认：1 WEEK LATER）",
+  needCT:"需行 CT 检查", ctPh:"CT 检查时间（24 小时制，例如 1600）",
+  specimenLbl:"病理标本送检（Specimen）", spec_yes:"有标本", spec_no:"无标本",
+  specimenPh:"例如 SIGMOID POLYPS FOR HPE & CAECAL POLYPS FOR HPE",
+  ttoLbl:"出院带药（TTO）", tto_yes:"有 TTO", tto_no:"无 TTO",
+  preLbl:"术前 / 操作前护理记录 PRE（可编辑后复制）",
+  copyPre:"复制术前记录",
+  toOtLbl:"转运至手术室 / 内镜室记录（手术室来电召唤时）",
+  copyToOt:"复制转运记录",
+  postOpLbl:"术后回病房护理记录 POST OP（医生尚未查房）",
+  copyPostOp:"复制术后记录",
+  postReviewLbl:"医生复诊记录 POST REVIEW（可出院）",
+  copyPostReview:"复制复诊记录",
+  noReviewNote:"无单独的 POST REVIEW：出院内容已写入 POST OP（如 LIM / TAN 术后不回病房查房，或 DIANA 的 IVT / PTERYGIUM）。",
+  resetBtn:"清空表单（下一位病人）",
+  copied:"已复制到剪贴板（已转为单行）",
+  copiedFallback:"已复制（已转为单行；如失败请长按手动选取）",
+  selectProc:"请先选择手术 / 操作类型。",
+  sum_meal:"【末次进食与自备药物】", sum_time:"时间", sum_food:"食物", sum_ownMed:"自备药物", sum_yes:"有", sum_no:"无",
+  sum_history:"【既往病史】", sum_surgery:"【既往手术史】", sum_allergy:"【过敏史】", sum_denture:"【义齿】",
+  sum_handover:"【贵重物品保管】", sum_handTo:"交由", sum_diet:"【病房饮食】", sum_consent:"【知情同意与宣教】",
+  sum_consentDone:"手术知情同意书已签署", sum_orientDone:"病区环境宣教已完成",
+  sum_nilAllergy:"NIL 无已知过敏", sum_seafood:"海鲜过敏", sum_allergyNoDetail:"有（未填详情）",
+  sum_none:"无", sum_sep:"、", sum_hgtUnfilled:"未填", sum_otherSurgNoDetail:"其他（未填详情）",
+  sum_denYes:"有（已取下）", sum_denNo:"无",
+  hist:{HPT:"高血压（HPT）", DM:"糖尿病（DM）", Heart:"心脏病", CHOL:"高脂血症"},
+  surg:{appendix:"阑尾切除术", gallbladder:"胆囊切除术"},
+  hand:{patient:"家属", safe:"医院保险箱"},
+  diet:{porridge:"稀粥", rice:"米饭"}
+},
+en:{
+  title:"Day Care Nursing Documentation & Report Generator",
+  subtitle:"Tap to record. Copy the assessment summary, or generate pre-/post-procedure nursing notes by procedure type.",
+  secMeal:"Last Oral Intake (NPO Status) & Own Medications",
+  mealDateLbl:"Date and time of last oral intake",
+  today:"Today", yesterday:"Yesterday",
+  mealFoodLbl:"Last oral intake (food / fluid)",
+  food_rice:"Rice🍚", food_noodle:"Noodles🍜", food_bread:"Bread🍞", food_kuih:"Kuih (local pastry)🍮", food_biscuit:"Biscuits🍪",
+  food_eggs:"Eggs🍳", food_coffee:"Coffee☕", food_milk:"Milk🥛", food_oat:"Oats",
+  mealFoodPh:"Other food / fluid (type if not listed)",
+  ownMedYes:"Own medication: Yes", ownMedNo:"Own medication: No", ownMedPh:"Drug name, dose and time of last dose",
+  secHistory:"Past Medical History",
+  h_HPT:"Hypertension (HPT)", h_DM:"Diabetes Mellitus (DM)", h_Heart:"Heart disease", h_CHOL:"Hyperlipidaemia",
+  hgtPh:"HGT capillary blood glucose (number only, mmol/L)",
+  historyOtherPh:"Other past medical history",
+  secSurgery:"Past Surgical History",
+  s_nil:"Nil", s_appendix:"Appendicectomy", s_gallbladder:"Cholecystectomy", s_other:"Other",
+  surgeryPh:"Other surgery (procedure and year)",
+  secAllergy:"Allergy History",
+  a_nil:"NIL (no known allergy)", a_seafood:"Seafood🦐", a_has:"Other allergy",
+  allergyPh:"Drug / food / latex allergen and reaction",
+  secDenture:"Dentures",
+  d_none:"No dentures", d_yes:"Yes (removed)",
+  secHandover:"Valuables Custody",
+  ho_patient:"Handed to family member", ho_safe:"Deposited in hospital safe",
+  secDiet:"Ward Diet",
+  diet_porridge:"Porridge (congee)", diet_rice:"Rice",
+  secConsent:"Informed Consent & Ward Orientation",
+  consentBtn:"Informed consent for procedure signed", orientBtn:"Ward orientation completed",
+  secSummary:"Nursing Assessment Summary (for tapping record only, not a formal report)",
+  copySummary:"Copy assessment summary",
+  secProc:"Procedure Type",
+  procSelect:"Select type",
+  p_phaco:"PHACO – Phacoemulsification (cataract surgery)", p_injection:"IVT – Intravitreal injection", p_pterygium:"PTERYGIUM – Pterygium excision",
+  p_trigger:"TRIGGER FINGER RELEASE", p_coros:"COROS – Coronary angiography", p_colonoscopy:"COLONOSCOPY",
+  p_ogds:"OGDS – Oesophagogastroduodenoscopy", p_ogds_colon:"OGDS + COLONOSCOPY",
+  p_bcf:"BCF – Brachiocephalic arteriovenous fistula creation", p_general:"GENERAL OPERATION (other surgery)",
+  sideLeft:"LEFT", sideRight:"RIGHT",
+  fingerLbl:"Digit affected",
+  f_THUMB:"Thumb", f_INDEX:"Index finger", f_MIDDLE:"Middle finger", f_RING:"Ring finger", f_LITTLE:"Little finger",
+  branulaPh:"IV cannula (BRANULA) size, e.g. 22G or 20G X2",
+  branulaSitePh:"Cannula insertion site, e.g. LEFT METACARPAL",
+  nichibanPh:"NICHIBAN pressure dressing to be removed at (24-hour clock, e.g. 1400)",
+  procNamePh:"Procedure name (optional), e.g. LEFT INGUINAL HERNIA REPAIR",
+  doctorLbl:"Operating / reviewing doctor", docOther:"Other", doctorOtherPh:"Doctor's name",
+  tcaPh:"Follow-up (TCA) – default: 1 WEEK LATER",
+  needCT:"CT scan required", ctPh:"CT scan time (24-hour clock, e.g. 1600)",
+  specimenLbl:"Histopathology specimen", spec_yes:"Specimen taken", spec_no:"No specimen",
+  specimenPh:"e.g. SIGMOID POLYPS FOR HPE & CAECAL POLYPS FOR HPE",
+  ttoLbl:"Discharge medications (TTO)", tto_yes:"TTO given", tto_no:"No TTO",
+  preLbl:"PRE – Pre-operative / Pre-procedure Nursing Note (editable, then copy)",
+  copyPre:"Copy PRE note",
+  toOtLbl:"Transfer to OT / Endoscopy – on call from OT (editable, then copy)",
+  copyToOt:"Copy transfer note",
+  postOpLbl:"POST OP – Post-operative Nursing Note on return to ward (before doctor review)",
+  copyPostOp:"Copy POST OP note",
+  postReviewLbl:"POST REVIEW – Doctor review and discharge note",
+  copyPostReview:"Copy POST REVIEW note",
+  noReviewNote:"No separate POST REVIEW: the discharge content is already written in the POST OP note (e.g. LIM / TAN do not review in the ward, or DIANA's IVT / PTERYGIUM).",
+  resetBtn:"Clear form (next patient)",
+  copied:"Copied to clipboard (single line)",
+  copiedFallback:"Copied (single line); if it failed, long-press to select manually",
+  selectProc:"Please select a procedure type first.",
+  sum_meal:"[Last Oral Intake & Own Medications]", sum_time:"Time", sum_food:"Intake", sum_ownMed:"Own medication", sum_yes:"Yes", sum_no:"No",
+  sum_history:"[Past Medical History]", sum_surgery:"[Past Surgical History]", sum_allergy:"[Allergy History]", sum_denture:"[Dentures]",
+  sum_handover:"[Valuables Custody]", sum_handTo:"Handed to", sum_diet:"[Ward Diet]", sum_consent:"[Consent & Orientation]",
+  sum_consentDone:"Informed consent signed", sum_orientDone:"Ward orientation completed",
+  sum_nilAllergy:"NIL – no known allergy", sum_seafood:"Seafood allergy", sum_allergyNoDetail:"Yes (details not entered)",
+  sum_none:"Nil", sum_sep:", ", sum_hgtUnfilled:"not entered", sum_otherSurgNoDetail:"Other (details not entered)",
+  sum_denYes:"Yes (removed)", sum_denNo:"No dentures",
+  hist:{HPT:"Hypertension (HPT)", DM:"Diabetes mellitus (DM)", Heart:"Heart disease", CHOL:"Hyperlipidaemia"},
+  surg:{appendix:"Appendicectomy", gallbladder:"Cholecystectomy"},
+  hand:{patient:"family member", safe:"hospital safe"},
+  diet:{porridge:"Porridge (congee)", rice:"Rice"}
+}
+};
+let lang = 'zh';
+try{ const saved = localStorage.getItem('daycareLang'); if(saved==='zh'||saved==='en') lang = saved; }catch(e){}
+function tr(k){ return I18N[lang][k]; }
+
+function applyLang(){
+  document.documentElement.lang = (lang==='zh') ? 'zh-Hans' : 'en';
+  document.title = (lang==='zh') ? '日间病房护理记录与报告生成' : 'Day Care Nursing Documentation';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = tr(el.dataset.i18nPh); });
+  document.getElementById('langZh').classList.toggle('active', lang==='zh');
+  document.getElementById('langEn').classList.toggle('active', lang==='en');
+  renderSummary(); renderReports();
+}
+function setLang(l){
+  lang = l;
+  try{ localStorage.setItem('daycareLang', l); }catch(e){}
+  applyLang();
+}
+document.getElementById('langZh').addEventListener('click', ()=>setLang('zh'));
+document.getElementById('langEn').addEventListener('click', ()=>setLang('en'));
+
+/* ---------- state ---------- */
 const state = { ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), tto:null, specimen:null, allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false };
 let manualPre = false, manualToOt = false, manualPostOp = false, manualPostReview = false;
 
@@ -431,6 +642,7 @@ document.getElementById('procType').addEventListener('change', (e)=>{
 
 function line(label, value){ return value ? label+': '+value : label+': —'; }
 
+/* ---------- summary (follows UI language) ---------- */
 function renderSummary(){
   const mealTime = [fmtMealDate(document.getElementById('mealDate').value), fmtMealTime(document.getElementById('mealTime').value)].filter(Boolean).join(' ');
   const mealFood = foodList().join(', ');
@@ -438,35 +650,41 @@ function renderSummary(){
   const historyOther = document.getElementById('historyOther').value;
   const surgeryDetail = document.getElementById('surgeryDetail').value;
   const allergyDetail = document.getElementById('allergyDetail').value;
+  const L = I18N[lang];
+  const sep = L.sum_sep;
 
-  const historyLabels = {HPT:'高血压',DM:'糖尿病',Heart:'心脏病',CHOL:'高胆固醇'};
-  const historyText = [...state.history].map(h=> h==='DM' ? ('糖尿病（HGT: '+(hgtValue()||'未填')+' mmol）') : historyLabels[h]).concat(historyOther?[historyOther]:[]).join('、') || '无';
+  const historyOrder = ['HPT','DM','Heart','CHOL'];
+  const historyArr = historyOrder.filter(h=>state.history.has(h)).map(h=> h==='DM' ? (L.hist.DM+' (HGT: '+(hgtValue()||L.sum_hgtUnfilled)+' mmol/L)') : L.hist[h]);
+  if(historyOther) historyArr.push(historyOther);
+  const historySummary = historyArr.join(sep) || L.sum_none;
+
   const surgeryParts = [];
-  if(state.surgery.has('appendix')) surgeryParts.push('割盲肠');
-  if(state.surgery.has('gallbladder')) surgeryParts.push('割胆囊');
-  if(state.surgery.has('other')) surgeryParts.push(surgeryDetail || '其他（未填详情）');
-  const surgeryZh = state.surgery.has('nil') ? '无' : surgeryParts.join('、');
-  const dentureLabels = {none:'无',yes:'有'};
-  const handoverLabels = {patient:'家属',safe:'医院保险箱'};
-  const dietLabels = {porridge:'粥',rice:'饭'};
+  if(state.surgery.has('appendix')) surgeryParts.push(L.surg.appendix);
+  if(state.surgery.has('gallbladder')) surgeryParts.push(L.surg.gallbladder);
+  if(state.surgery.has('other')) surgeryParts.push(surgeryDetail || L.sum_otherSurgNoDetail);
+  const surgerySummary = state.surgery.has('nil') ? L.sum_none : surgeryParts.join(sep);
+
+  const allergySummary = state.allergy==='nil' ? L.sum_nilAllergy : (state.allergy==='seafood' ? L.sum_seafood : (state.allergy==='has' ? (allergyDetail||L.sum_allergyNoDetail) : ''));
+  const dentureSummary = state.denture==='yes' ? L.sum_denYes : (state.denture==='none' ? L.sum_denNo : '');
 
   const lines = [
-    '【最后进食与药物】',
-    line('时间', mealTime), line('食物', mealFood),
-    line('自备药物', state.ownMed==='yes' ? ('有 - '+(ownMedDetail||'')) : (state.ownMed==='no' ? '无' : '')),
-    '', '【病史】', historyText,
-    '', '【手术史】', surgeryZh,
-    '', '【过敏史】', state.allergy==='nil' ? 'NIL 无已知过敏' : (state.allergy==='seafood' ? '海鲜过敏' : (state.allergy==='has' ? (allergyDetail||'有（未填详情）') : '')),
-    '', '【假牙】', state.denture ? dentureLabels[state.denture] : '',
-    '', '【财物保管】', line('交给', state.handover ? handoverLabels[state.handover] : ''),
-    '', '【病房饮食】', state.diet ? dietLabels[state.diet] : '',
-    '', '【同意与宣教】',
-    (state.consent ? '☑' : '☐') + ' 手术同意书已签署',
-    (state.orientation ? '☑' : '☐') + ' 病人环境宣教已完成'
+    L.sum_meal,
+    line(L.sum_time, mealTime), line(L.sum_food, mealFood),
+    line(L.sum_ownMed, state.ownMed==='yes' ? (L.sum_yes+' - '+(ownMedDetail||'')) : (state.ownMed==='no' ? L.sum_no : '')),
+    '', L.sum_history, historySummary,
+    '', L.sum_surgery, surgerySummary,
+    '', L.sum_allergy, allergySummary,
+    '', L.sum_denture, dentureSummary,
+    '', L.sum_handover, line(L.sum_handTo, state.handover ? L.hand[state.handover] : ''),
+    '', L.sum_diet, state.diet ? L.diet[state.diet] : '',
+    '', L.sum_consent,
+    (state.consent ? '☑' : '☐') + ' ' + L.sum_consentDone,
+    (state.orientation ? '☑' : '☐') + ' ' + L.sum_orientDone
   ];
   document.getElementById('summary').value = lines.join('\n');
 }
 
+/* ---------- report helpers (report text is always English) ---------- */
 function hgtValue(){
   return document.getElementById('hgt').value.replace(/mmol\/?l?/ig,'').trim();
 }
@@ -496,14 +714,6 @@ function allergyText(){
   if(state.allergy==='has') return allergyDetail ? allergyDetail.toUpperCase() : '[PENDING DETAIL]';
   return '[PENDING]';
 }
-function consentOrientLine(procLabel, withSigned){
-  const c = state.consent, o = state.orientation;
-  const signedWord = withSigned ? (c?'SIGNED':'[PENDING]') : (c?'':'[PENDING]');
-  if(withSigned){
-    return 'CONSENT FOR '+procLabel+' '+signedWord+' AND ORIENTATION '+(o?'DONE':'[PENDING]')+' .';
-  }
-  return 'CONSENT FOR '+procLabel+(c?' AND':' [PENDING] AND')+' ORIENTATION '+(o?'DONE':'[PENDING]')+' .';
-}
 function fmtMealTime(v){
   if(!v) return '';
   const parts = v.split(':').map(Number);
@@ -522,12 +732,6 @@ function foodList(){
   const other = document.getElementById('mealFood').value.trim();
   if(other) arr.push(other.toUpperCase());
   return arr;
-}
-function mealLine(){
-  const time = fmtMealTime(document.getElementById('mealTime').value) || '[TIME]';
-  const date = fmtMealDate(document.getElementById('mealDate').value) || '[DATE]';
-  const foods = foodList();
-  return 'LAST MEAL @ '+time+' '+date+', '+(foods.length ? foods.join(', ') : '[FOOD]')+' .';
 }
 function doctorName(){
   if(state.doctor==='__other'){
@@ -646,8 +850,13 @@ function renderReports(){
     postOp = 'RETURNED TO DAY WARD FROM CATH LAB VIA BED. G/C CONSCIOUS ALERT. NICHIBAN DRESSING AT '+side+' RADIAL DRY AND INTACT. NO OOZING OR BLEEDING SEEN. NO HEMATOMA. NICHIBAN TO OFF AT: '+inVal('nichibanTime','[TIME]')+' HRS.\nRECEIVED FROM CATH LAB STAFF:\nCOROS AND REPORT WITH CD (RED FILE) X1\nPT WHITE FOLDER X1\nICL BILLING FORM X1\n\nVITAL SIGNS RECORDED. BRANULA OVER '+site+' OFF COMPLETELY.';
     hasToOt = false;
   } else {
-    pre = '请先选择手术 / 检查类型。';
+    pre = tr('selectProc');
     hasReview = false;
+  }
+
+  // Dr TEH: general post-op wording for OT procedures
+  if(docKey==='TEH' && ['phaco','injection','pterygium','trigger','bcf','general'].includes(t)){
+    postOp = base + ' Patient passed urine and having own lunch ,noted to Dr Teh ,encourage patient to drink more water and frequent urination .';
   }
 
   if(t){
@@ -676,7 +885,7 @@ async function copyField(id){
   const flat = el.value.split('\n').map(l=>l.trim()).filter(l=>l.length>0).join(' ').replace(/ {2,}/g,' ').trim();
   try{
     await navigator.clipboard.writeText(flat);
-    msg.textContent = '已复制到剪贴板（已转为单行）';
+    msg.textContent = tr('copied');
   }catch(e){
     const temp = document.createElement('textarea');
     temp.value = flat;
@@ -686,7 +895,7 @@ async function copyField(id){
     temp.select();
     document.execCommand('copy');
     document.body.removeChild(temp);
-    msg.textContent = '已复制（已转为单行，或请手动长按选取）';
+    msg.textContent = tr('copiedFallback');
   }
   setTimeout(()=>{ msg.textContent=''; }, 2500);
 }
@@ -707,6 +916,7 @@ document.getElementById('resetBtn').addEventListener('click', ()=>{
   document.getElementById('allergyDetail').classList.add('hidden');
   document.getElementById('doctorOther').classList.add('hidden');
   document.getElementById('ctTime').classList.add('hidden');
+  document.getElementById('specimenText').classList.add('hidden');
   Object.assign(state, {ownMed:null, history:new Set(), food:new Set(), surgery:new Set(), tto:null, specimen:null, allergy:null, denture:null, handover:null, diet:null, consent:false, orientation:false, side:null, finger:null, doctor:null, needCT:false});
   manualPre=false; manualToOt=false; manualPostOp=false; manualPostReview=false;
   document.getElementById('postReviewSection').classList.remove('hidden');
@@ -714,8 +924,7 @@ document.getElementById('resetBtn').addEventListener('click', ()=>{
   renderSummary(); renderReports();
 });
 
-renderSummary();
-renderReports();
+applyLang();
 </script>
 </body>
 </html>
